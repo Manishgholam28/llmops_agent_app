@@ -18,9 +18,9 @@ from mlflow.exceptions import MlflowException
 # DAGSHUB_USER_TOKEN from .env locally; in CI it comes from the GitHub secrets
 load_dotenv()
 
-REPO_OWNER = "himanshu1703"
+REPO_OWNER = "Manishgholam28"
 REPO_NAME = "llmops-agent-app"
-TRACKING_URI = "https://dagshub.com/himanshu1703/llmops-agent-app.mlflow"
+TRACKING_URI = "https://dagshub.com/Manishgholam28/llmops_agent_app.mlflow"
 EXPERIMENT_NAME = "hiring-agent"
 
 NOISE_PHASE = "noise_threshold"
