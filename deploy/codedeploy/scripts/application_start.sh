@@ -5,7 +5,7 @@
 set -euo pipefail
 
 REGION=ap-south-1
-ACCOUNT_ID=891377050051
+ACCOUNT_ID=276856498056
 SECRET_ID=hiring-agent-api-keys
 APP_DIR=/opt/hiring-agent
 APP_USER=ubuntu
