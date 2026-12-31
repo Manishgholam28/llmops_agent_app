@@ -119,7 +119,7 @@ GitHub needs its own AWS login to push images and start deployments.
       "Sid": "PutRevision",
       "Effect": "Allow",
       "Action": "s3:PutObject",
-      "Resource": "arn:aws:s3:::hiring-agent-codedeploy/*"
+      "Resource": "arn:aws:s3:::hiring-agent-deploy/*"
     },
     {
       "Sid": "CreateDeployments",
@@ -157,9 +157,10 @@ The CD Pipeline uploads the deployment zip file here, and CodeDeploy downloads i
 
 **S3 → Create bucket**
 
-- Name: **`hiring-agent-codedeploy`**. Bucket names must be unique across all of AWS. If the
-  name is taken, pick another one and change `DEPLOY_BUCKET` in `cd.yaml` and the bucket name
-  in the policies (steps 2 and 5).
+- Use your existing **`hiring-agent-deploy`** bucket in `ap-south-1` or create it if needed.
+  If you choose another name, update `DEPLOY_BUCKET` in
+  [`.github/workflows/cd.yaml`](.github/workflows/cd.yaml) and the S3 resource ARNs in
+  both inline policies in steps 2 and 5a.
 - Block **all** public access: **on**
 - Encryption: leave the default.
 
@@ -195,8 +196,8 @@ The servers must pull images from ECR, read the API keys and download the zip fi
       "Effect": "Allow",
       "Action": ["s3:GetObject", "s3:ListBucket"],
       "Resource": [
-        "arn:aws:s3:::hiring-agent-codedeploy",
-        "arn:aws:s3:::hiring-agent-codedeploy/*"
+        "arn:aws:s3:::hiring-agent-deploy",
+        "arn:aws:s3:::hiring-agent-deploy/*"
       ]
     }
   ]
@@ -386,8 +387,7 @@ traffic.
 ## Step 12. Run the first deployment
 
 1. Commit and push `deploy/codedeploy/`, `.github/workflows/cd.yaml` and this file to `main`.
-   GitHub only runs workflow files that are on `main`.
-2. **GitHub → Actions → CD Pipeline → Run workflow**.
+2. Open **GitHub → Actions → CD Pipeline → Run workflow**, select `main` and start the run.
 3. The pipeline has two jobs:
    - **Build & push images to ECR:** creates the ECR repositories (first run only), builds
      both images and pushes them.
@@ -395,6 +395,16 @@ traffic.
      starts a deployment. Its log prints a link to the deployment in the AWS console.
 4. **CodeDeploy → Deployments →** open the running deployment → open the server's **events**
    to watch each step. The first deployment takes about 4–6 minutes.
+
+### If the S3 upload fails with `NoSuchBucket`
+
+Check `DEPLOY_BUCKET` in the failed job's **Upload the revision to S3** log.
+It should match the bucket in step 4. If you changed the name after setup, edit the
+existing IAM policies `hiring-agent-cd-deploy` (step 2) and `hiring-agent-instance-inline`
+(step 5a) in AWS. Editing this guide does not update IAM.
+
+Once the corrected workflow is on `main`, start a new run as described above.
+GitHub [reuses the original commit when you re-run a failed job](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs).
 
 ---
 
